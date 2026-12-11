@@ -33,14 +33,31 @@ The routes are counted in `crates/biorouter/tests/privacy_guard_wiring.rs` (`ses
 
 ## How to demo
 
-1. `source bin/activate-hermit && just run-dev`.
-2. Have two or three ordinary public chats (any model). For a quick demo, set `BIOROUTER_SPECIALIST_SIM_STEP_MS=60` before launching so a run takes a few seconds; the default is 220 ms per step (about 5 to 30 seconds).
-3. Open **Components → Specialists**, then **New specialist**. Name it and say what it is for.
-4. **Assign chats…**: private chats are listed but cannot be checked. Under three chats, a note says the data is too thin to mean much, but training is allowed.
-5. **Train new version**: the run shows its stages, step count and loss curve, then **Ready** with the model name to copy. **Stop run** settles it as Stopped.
-6. Make one of the assigned chats private and train again. The new version names it as left out.
-7. On a Ready version, **Chat with v<n>** opens a new chat with the specialist line above it. Ask it something like the training chats: it answers in their style, using the examples. Older Ready versions have the same action on their row.
-8. The training rows are in `~/.local/share/biorouter/specialists/<id>/v<n>/train.jsonl` (the data directory on macOS and Linux).
+Walked through end to end in the dev GUI on 2026-12-11, against local Qwen3.8 27B on Ollama.
+
+**Before you start**
+
+- Have a chat model set up (**Models**). Chatting with a version uses the model new chats use, and on a fresh profile with nothing set up the app sends you to Models.
+- Have two or three ordinary public chats that show the kind of answer you want, for example short variant calls that name their ACMG criteria. Any model can have written them. A chat run on a private model, such as a local one, is private and cannot be assigned.
+- Launch with `BIOROUTER_SPECIALIST_SIM_STEP_MS=60` so a run takes a few seconds; the default is 220 ms per step (about 5 to 30 seconds): `source bin/activate-hermit && BIOROUTER_SPECIALIST_SIM_STEP_MS=60 just run-dev`. To keep the demo off your real chats, also set `BIOROUTER_PATH_ROOT` to a throwaway folder.
+
+**Steps**
+
+1. Open **Components → Specialists**, then **New specialist**. Name it and say what it is for.
+2. **Assign chats…**: private chats are listed but cannot be checked. Under three chats, a note says the data is too thin to mean much, but training is allowed.
+3. **Train new version**: the run shows its stages, step count and loss curve, then **Ready** with the model name to copy. **Stop run** settles it as Stopped.
+4. **Chat with v1** opens a new chat. "Specialist {name} v1" shows above the composer, and above the transcript once the chat has messages; its info tip says the chat is a stand-in.
+5. Ask one short question like the training chats. The reply follows their shape (on Qwen3.8 27B, a verdict and the criteria in one line, about 2.5 minutes for a cold first reply).
+6. Optional: open an older Ready version's row for its own **Chat with v<n>**, or make an assigned chat private (send it a message on a private model) and train again: the new version names it as left out.
+
+The training rows are in `~/.local/share/biorouter/specialists/<id>/v<n>/train.jsonl` (the data directory on macOS and Linux).
+
+**What to say about it**
+
+- **The answer is not checked.** The stand-in copies the examples' style; it does not know more than the model under it. In the walkthrough it called MLH1 c.1852_1854del, a 3-bp in-frame deletion, a frameshift and applied PVS1. Use a question whose answer you have checked, or present the reply as the style a specialist learns rather than a correct call.
+- **It starts with no extensions.** With the web and shell tools, the stand-in spent minutes researching ClinVar and filled its context window instead of answering. You can turn extensions on from the composer, but expect that behaviour if you do.
+- **On a local model the chat becomes private.** The examples move from public chats into a private one, which is the safe direction.
+- **Nothing is trained or deployed.** Training is simulated and the model name `specialist:<id>@v<n>` is not a model any provider serves.
 
 ## What is still needed for a real run
 
