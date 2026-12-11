@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { AssignedChat, SpecialistVersion, SpecialistView } from '../../api';
+import { useExtensionsListIfProvided } from '../ConfigContext';
+import { useNavigation } from '../../hooks/useNavigation';
 import { MainPanelLayout } from '../Layout/MainPanelLayout';
 import { PageHeader, PageHeaderMenu } from '../Layout/PageHeader';
 import { ReadableContent } from '../Layout/ReadableContent';
@@ -24,6 +26,7 @@ import {
   newSpecialist,
   removeSpecialist,
   renameSpecialist,
+  startChatWithVersion,
   startTraining,
 } from './specialistsApi';
 import { useSpecialists } from './useSpecialists';
@@ -115,11 +118,13 @@ function CurrentRun({
   specialist,
   version,
   onStop,
+  onChat,
   stopping,
 }: {
   specialist: SpecialistView;
   version: SpecialistVersion;
   onStop: () => void;
+  onChat: () => void;
   stopping: boolean;
 }) {
   const active = isActive(version.status);
@@ -141,6 +146,20 @@ function CurrentRun({
           <Button size="sm" variant="secondary" onClick={onStop} disabled={stopping}>
             {copy.stop}
           </Button>
+        ) : null}
+        {version.status === 'ready' ? (
+          <>
+            <InfoTip label="chatting with a version" help={copy.standInInfo} />
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={onChat}
+              disabled={stopping}
+              data-testid="specialist-chat"
+            >
+              {stopping ? copy.startingChat : copy.chatWith(version.version)}
+            </Button>
+          </>
         ) : null}
       </div>
       <StageLine version={version} />
@@ -180,7 +199,15 @@ function CurrentRun({
   );
 }
 
-function VersionRow({ version }: { version: SpecialistVersion }) {
+function VersionRow({
+  version,
+  onChat,
+  busy,
+}: {
+  version: SpecialistVersion;
+  onChat: () => void;
+  busy: boolean;
+}) {
   const last = version.metrics[version.metrics.length - 1];
   const meta = [
     version.dataset ? plural(version.dataset.examples, 'example') : null,
@@ -194,6 +221,17 @@ function VersionRow({ version }: { version: SpecialistVersion }) {
       <span className="text-secondary text-text-default tabular-nums">v{version.version}</span>
       <StatusWord version={version} />
       <span className="flex-1 truncate text-supporting text-text-muted tabular-nums">{meta}</span>
+      {version.status === 'ready' ? (
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={onChat}
+          disabled={busy}
+          data-testid={`specialist-chat-${version.version}`}
+        >
+          {copy.chatWith(version.version)}
+        </Button>
+      ) : null}
     </li>
   );
 }
@@ -274,6 +312,14 @@ function SpecialistDetail({
       });
     });
 
+  const extensions = useExtensionsListIfProvided();
+  const setView = useNavigation();
+  const chatWith = (version: number) =>
+    act(async () => {
+      const sessionId = await startChatWithVersion(specialist.id, version, [...extensions]);
+      setView('pair', { resumeSessionId: sessionId, disableAnimation: true });
+    });
+
   const removeChat = (sessionId: string) =>
     act(async () => {
       onChanged(
@@ -337,6 +383,7 @@ function SpecialistDetail({
                   specialist={specialist}
                   version={current}
                   onStop={() => void stop()}
+                  onChat={() => void chatWith(current.version)}
                   stopping={busy}
                 />
               ) : (
@@ -345,7 +392,12 @@ function SpecialistDetail({
               {older.length ? (
                 <ul className="br-specialist-rows br-rows-flat">
                   {older.map((version) => (
-                    <VersionRow key={version.version} version={version} />
+                    <VersionRow
+                      key={version.version}
+                      version={version}
+                      busy={busy}
+                      onChat={() => void chatWith(version.version)}
+                    />
                   ))}
                 </ul>
               ) : null}

@@ -9946,6 +9946,24 @@ export type Specialist = {
     versions: Array<SpecialistVersion>;
 };
 
+/**
+ * A chat's link to the specialist version it talks to.
+ */
+export type SpecialistBinding = {
+    /**
+     * How many example exchanges the frozen block carries.
+     */
+    examples: number;
+    /**
+     * The system-prompt block, frozen when the chat started.
+     */
+    instructions?: string;
+    model_ref: string;
+    name: string;
+    specialist_id: string;
+    version: number;
+};
+
 export type SpecialistOptions = {
     backends: Array<BackendOption>;
     base_models: Array<string>;
@@ -10070,6 +10088,13 @@ export type StartRunRequest = {
     prompt: string;
     provider: string;
     request_id?: string | null;
+};
+
+export type StartSpecialistChatRequest = {
+    /**
+     * A new, empty chat (from `POST /agent/start`) to make a specialist chat.
+     */
+    session_id: string;
 };
 
 export type StartTrainingRequest = {
@@ -21476,6 +21501,46 @@ export type CancelSpecialistTrainingResponses = {
 };
 
 export type CancelSpecialistTrainingResponse = CancelSpecialistTrainingResponses[keyof CancelSpecialistTrainingResponses];
+
+export type StartSpecialistChatData = {
+    body: StartSpecialistChatRequest;
+    path: {
+        /**
+         * The specialist id
+         */
+        id: string;
+        /**
+         * The version number
+         */
+        version: number;
+    };
+    query?: never;
+    url: '/specialists/{id}/versions/{version}/chat';
+};
+
+export type StartSpecialistChatErrors = {
+    /**
+     * The version is not ready, or the chat is not empty
+     */
+    400: unknown;
+    /**
+     * Needs the person, or the chat is out of reach
+     */
+    403: unknown;
+    /**
+     * Not found
+     */
+    404: unknown;
+};
+
+export type StartSpecialistChatResponses = {
+    /**
+     * The chat now talks to this version through the stand-in
+     */
+    200: SpecialistBinding;
+};
+
+export type StartSpecialistChatResponse = StartSpecialistChatResponses[keyof StartSpecialistChatResponses];
 
 export type StatusData = {
     body?: never;

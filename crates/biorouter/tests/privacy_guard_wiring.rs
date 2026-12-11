@@ -624,13 +624,16 @@ const REGISTRY: &[Guard] = &[
             },
             Site {
                 file: "crates/biorouter-server/src/routes/specialists.rs",
-                counts: c(1, 6, 1),
+                counts: c(2, 7, 1),
                 kind: SiteKind::Guard,
-                what: "`admit_chats`, the one helper `POST /specialists` and `PUT \
+                what: "two gates. `admit_chats`, the one helper `POST /specialists` and `PUT \
                        /specialists/{id}/chats` call for each chat being newly assigned to a \
                        specialist, before the chat's row is read for its tier: assigning a chat \
-                       chooses what leaves for a trainer. The import names the module; the six \
-                       refs are this call's qualifier and five on `http_caller`",
+                       chooses what leaves for a trainer. And `POST \
+                       /specialists/{id}/versions/{version}/chat`, before the named chat's row is \
+                       read or the stand-in block is written onto it. The import names the \
+                       module; the seven refs are the two calls' qualifiers and five on \
+                       `http_caller`",
             },
             Site {
                 file: "crates/biorouter-server/src/routes/workflow.rs",

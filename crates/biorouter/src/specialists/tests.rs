@@ -215,3 +215,24 @@ fn the_simulated_loss_falls() {
     assert!(early > late + 0.8, "early {early} late {late}");
     assert_eq!(simulated_loss(7, 10, 100), simulated_loss(7, 10, 100));
 }
+
+#[test]
+fn exchanges_pair_each_request_with_its_final_reply() {
+    let messages = vec![
+        Message::user().with_text("first"),
+        Message::assistant().with_text("working on it"),
+        Message::assistant().with_text("final answer"),
+        Message::user().with_text("second"),
+        Message::assistant().with_text("second answer"),
+        Message::assistant().with_text("hidden").user_only(),
+        Message::user().with_text("unanswered"),
+    ];
+    let pairs = super::serving::exchanges(&messages);
+    assert_eq!(
+        pairs,
+        vec![
+            ("first".to_string(), "final answer".to_string()),
+            ("second".to_string(), "second answer".to_string()),
+        ]
+    );
+}

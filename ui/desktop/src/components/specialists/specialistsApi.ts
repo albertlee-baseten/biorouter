@@ -6,11 +6,13 @@
 import {
   cancelSpecialistTraining,
   createSpecialist,
+  deleteSession,
   deleteSpecialist,
   listSidebarSessions,
   listSpecialists,
   setSpecialistChats,
   specialistOptions,
+  startSpecialistChat,
   startSpecialistTraining,
   updateSpecialist,
   type SessionSummary,
@@ -18,7 +20,10 @@ import {
   type SpecialistVersion,
   type SpecialistView,
 } from '../../api';
+import type { FixedExtensionEntry } from '../ConfigContext';
+import { createSession } from '../../sessions';
 import { userActionHeaders } from '../../utils/userAction';
+import { getInitialWorkingDir } from '../../utils/workingDir';
 
 /** The daemon's refusal sentence, or a fallback. Errors are `{ message }` or plain text. */
 export function errorMessage(error: unknown, fallback: string): string {
@@ -111,4 +116,34 @@ export async function fetchChatsForPicker(): Promise<SessionSummary[]> {
     'Your chats could not be loaded.'
   );
   return page.sessions.filter((chat) => !chat.session_type || chat.session_type === 'user');
+}
+
+/**
+ * Start a chat with a Ready version: a new chat on the person's current model (the ordinary
+ * start, with all of its gates), then the stand-in block frozen onto it. When the second step is
+ * refused, the empty chat is deleted again, so a failed start leaves nothing in the sidebar.
+ */
+export async function startChatWithVersion(
+  id: string,
+  version: number,
+  allExtensions: FixedExtensionEntry[]
+): Promise<string> {
+  const session = await createSession(getInitialWorkingDir(), { allExtensions });
+  try {
+    await unwrap(
+      startSpecialistChat({
+        path: { id, version },
+        body: { session_id: session.id },
+        headers: await userActionHeaders(),
+      }),
+      'The specialist chat could not be started.'
+    );
+  } catch (error) {
+    await deleteSession({
+      path: { session_id: session.id },
+      headers: await userActionHeaders(),
+    }).catch(() => undefined);
+    throw error;
+  }
+  return session.id;
 }

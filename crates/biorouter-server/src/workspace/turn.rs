@@ -720,6 +720,11 @@ async fn prepare_turn(
                 .await;
     }
 
+    // A specialist chat's stand-in block, frozen on the chat; the agent may have been rebuilt.
+    agent
+        .set_specialist_prompt(biorouter::specialists::serving::instructions_for(&session))
+        .await;
+
     // BR-71 §4.5: a human typing into a subagent's tab (its composer posts to
     // /reply like any other tab) is an intervention the parent must hear about.
     // It has to happen HERE, above the accumulator seed below, so the row the

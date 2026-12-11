@@ -19186,6 +19186,13 @@ impl Agent {
         prompt_manager.add_system_prompt_extra(instruction);
     }
 
+    /// Set (or clear) a specialist chat's stand-in block (`specialists::serving`). Named and
+    /// replaceable, so re-applying it before every turn never stacks copies.
+    pub async fn set_specialist_prompt(&self, instruction: Option<String>) {
+        let mut prompt_manager = self.prompt_manager.lock().await;
+        prompt_manager.set_named_system_prompt_extra("specialist", instruction);
+    }
+
     /// Set the desktop/workflow session context as one replaceable prompt
     /// block. Re-applying a workflow must not leave old instructions active.
     pub async fn set_session_context_prompt(&self, instruction: Option<String>) {

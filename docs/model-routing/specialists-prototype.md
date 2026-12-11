@@ -15,7 +15,7 @@
 | Training data | `specialists/dataset.rs`, `<data dir>/specialists/<id>/v<n>/train.jsonl` | Real. Each row is OpenAI chat format (`{"messages": [...]}`), produced by the same `format_messages` the OpenAI-compatible providers send. Rows hold whole turns of one chat that fit `max_seq_len`; a longer chat is split at the person's turns. Messages the model never saw, thinking, notifications and images are left out. |
 | Run description | `<data dir>/specialists/<id>/v<n>/loops-job.json` | Real file, describing the Loops SFT run the version stands in for: base model, LoRA rank, learning rate, epochs, batch size, `max_seq_len`, planned steps. Marked `"backend": "simulated"`. Nothing reads it yet. |
 | Training | `specialists/trainer.rs` | **Simulated.** Walks Data, Train, Save and Deploy, and records a deterministic falling loss curve, one point per planned step. No model is trained, and the checkpoint is a `simulated://` id with no weights behind it. |
-| Serving | none | **Not built.** A Ready version shows its model name (`specialist:<id>@v<n>`), but nothing can chat with it yet. |
+| Serving | `specialists/serving.rs`, `POST /specialists/{id}/versions/{v}/chat` | **Stand-in.** **Chat with v<n>** starts an ordinary chat on the person's current model and freezes a system-prompt block onto it: the specialist's name and purpose, a line saying it is a stand-in, and up to six example exchanges (a request and the final reply) taken round-robin from the version's training chats. The block is stored in the chat's `extension_data` (`specialist.v1`) and added on every turn by `prepare_turn`. The chat shows a "Specialist {name} v{n}" line above the transcript. The model name `specialist:<id>@v<n>` is still not a provider model. |
 | Desktop | `ui/desktop/src/components/specialists/` | The Specialists page, under the sidebar's Components after Models. |
 
 ## Privacy
@@ -27,6 +27,8 @@ Specialists train and run on Baseten, a public host, so the prototype enforces t
 - **Reads redact.** A chat that became private shows as "Private chat", with no name, size or date, to a caller without the user-action proof (`HttpCaller::lists_session`).
 - **Every write needs the user-action proof:** create, rename, delete, assign, train and stop. A model holding only the daemon secret gets a 403.
 
+- **Serving rechecks too.** Example exchanges come only from training chats that are still public, ordinary chats; a chat made private since training contributes nothing. The examples are copied into the new chat when it starts, so they travel with it (export, sharing) as part of its record. Starting needs the proof and `session_reach` on the new chat, and only an empty chat can be bound.
+
 The routes are counted in `crates/biorouter/tests/privacy_guard_wiring.rs` (`session_reach`, `http_caller`, `lists_session`).
 
 ## How to demo
@@ -37,7 +39,8 @@ The routes are counted in `crates/biorouter/tests/privacy_guard_wiring.rs` (`ses
 4. **Assign chats…**: private chats are listed but cannot be checked. Under three chats, a note says the data is too thin to mean much, but training is allowed.
 5. **Train new version**: the run shows its stages, step count and loss curve, then **Ready** with the model name to copy. **Stop run** settles it as Stopped.
 6. Make one of the assigned chats private and train again. The new version names it as left out.
-7. The training rows are in `~/.local/share/biorouter/specialists/<id>/v<n>/train.jsonl` (the data directory on macOS and Linux).
+7. On a Ready version, **Chat with v<n>** opens a new chat with the specialist line above it. Ask it something like the training chats: it answers in their style, using the examples. Older Ready versions have the same action on their row.
+8. The training rows are in `~/.local/share/biorouter/specialists/<id>/v<n>/train.jsonl` (the data directory on macOS and Linux).
 
 ## What is still needed for a real run
 
@@ -46,13 +49,13 @@ In the order the [deferred design](specialists-on-baseten.md#gates-before-design
 - **The Baseten spike**: the Loops SFT contract for `Qwen/Qwen3.8-27B` (`max_seq_len`, tool-call formatting and loss masking), and how a LoRA deployment is served, promoted and billed. The `baseten_loops` backend is declared and refused until then.
 - **A live trainer** that submits `loops-job.json` plus `train.jsonl` through the pinned `uv` cookbook, records remote ids before polling, and stops remote resources on Stop.
 - **The serving prompt**: training rows and serving must share one system prompt and tool set. Today's rows carry no system message.
-- **Serving**: `specialist:<id>@v<n>` names in the declarative Baseten provider, appended after the live catalog merge, with a pinned version per chat.
+- **Serving**: `specialist:<id>@v<n>` names in the declarative Baseten provider, appended after the live catalog merge, with a pinned version per chat. The stand-in's binding (`specialist.v1` on the chat) already pins the version, so a real backend replaces the prompt block with a provider bind.
 - **Data gates**: a minimum chat and row count before a live run, and selection by graded outcome once [interview routing](interview-routing.md) grades sessions.
 
 ## Tests
 
 - `cargo test -p biorouter --lib specialists::`: the registry, dataset splitting and the simulated curve.
-- `cargo test -p biorouter --test specialists_pipeline`: a version end to end on real session storage, including private, empty and deleted chats being left out, and Stop.
+- `cargo test -p biorouter --test specialists_pipeline`: a version end to end on real session storage, including private, empty and deleted chats being left out, Stop, and binding a chat to a Ready version (a chat made private since training gives no examples; a chat with messages cannot be bound).
 - `cargo test -p biorouter --test privacy_guard_wiring`: the route's gate counts.
 - `cd ui/desktop && npx vitest run src/components/specialists src/components/BioRouterSidebar/AppSidebar.test.tsx`.
 

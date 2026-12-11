@@ -15051,6 +15051,69 @@
         }
       }
     },
+    "/specialists/{id}/versions/{version}/chat": {
+      "post": {
+        "tags": [
+          "super::routes::specialists"
+        ],
+        "summary": "Make a new, empty chat a specialist chat: freeze the stand-in block (examples from the",
+        "description": "version's chats that are public now) onto it. The chat keeps the model it was started on.",
+        "operationId": "start_specialist_chat",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The specialist id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "description": "The version number",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartSpecialistChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The chat now talks to this version through the stand-in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialistBinding"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The version is not ready, or the chat is not empty"
+          },
+          "403": {
+            "description": "Needs the person, or the chat is out of reach"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
     "/status": {
       "get": {
         "tags": [
@@ -34952,6 +35015,42 @@
           }
         }
       },
+      "SpecialistBinding": {
+        "type": "object",
+        "description": "A chat's link to the specialist version it talks to.",
+        "required": [
+          "specialist_id",
+          "version",
+          "name",
+          "model_ref",
+          "examples"
+        ],
+        "properties": {
+          "examples": {
+            "type": "integer",
+            "description": "How many example exchanges the frozen block carries.",
+            "minimum": 0
+          },
+          "instructions": {
+            "type": "string",
+            "description": "The system-prompt block, frozen when the chat started."
+          },
+          "model_ref": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "specialist_id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
       "SpecialistOptions": {
         "type": "object",
         "required": [
@@ -35335,6 +35434,18 @@
           }
         },
         "additionalProperties": false
+      },
+      "StartSpecialistChatRequest": {
+        "type": "object",
+        "required": [
+          "session_id"
+        ],
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "description": "A new, empty chat (from `POST /agent/start`) to make a specialist chat."
+          }
+        }
       },
       "StartTrainingRequest": {
         "type": "object",

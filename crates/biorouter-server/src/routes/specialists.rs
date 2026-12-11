@@ -24,6 +24,7 @@ use axum::{
 };
 use biorouter::privacy::SessionClassification;
 use biorouter::session::{SessionManager, SessionType};
+use biorouter::specialists::serving::{self, SpecialistBinding};
 use biorouter::specialists::{
     self, AssignedSession, Specialist, SpecialistError, SpecialistVersion, TrainingBackend,
     TrainingConfig,
@@ -139,6 +140,12 @@ pub struct UpdateSpecialistRequest {
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct SetSpecialistChatsRequest {
     pub session_ids: Vec<String>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct StartSpecialistChatRequest {
+    /// A new, empty chat (from `POST /agent/start`) to make a specialist chat.
+    pub session_id: String,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -435,6 +442,43 @@ pub async fn cancel_specialist_training(
     Ok(Json(specialists::store().cancel(&id, version)?))
 }
 
+#[utoipa::path(
+    post,
+    path = "/specialists/{id}/versions/{version}/chat",
+    params(("id" = String, Path, description = "The specialist id"), ("version" = u32, Path, description = "The version number")),
+    request_body = StartSpecialistChatRequest,
+    responses(
+        (status = 200, description = "The chat now talks to this version through the stand-in", body = SpecialistBinding),
+        (status = 400, description = "The version is not ready, or the chat is not empty"),
+        (status = 403, description = "Needs the person, or the chat is out of reach"),
+        (status = 404, description = "Not found")
+    )
+)]
+/// Make a new, empty chat a specialist chat: freeze the stand-in block (examples from the
+/// version's chats that are public now) onto it. The chat keeps the model it was started on.
+pub async fn start_specialist_chat(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Path((id, version)): Path<(String, u32)>,
+    Json(request): Json<StartSpecialistChatRequest>,
+) -> Result<Json<SpecialistBinding>, ErrorResponse> {
+    require_person(&headers)?;
+    let manager = state.session_manager();
+    session_reach::session_reach(manager, &request.session_id, &headers).await?;
+    let specialist = specialists::store().get(&id)?;
+    let bad_request = |error: anyhow::Error| ErrorResponse {
+        message: error.to_string(),
+        status: StatusCode::BAD_REQUEST,
+    };
+    let binding = serving::build_binding(manager, &specialist, version)
+        .await
+        .map_err(bad_request)?;
+    serving::bind(manager, &request.session_id, &binding)
+        .await
+        .map_err(bad_request)?;
+    Ok(Json(binding))
+}
+
 pub fn routes(state: Arc<AppState>) -> Router {
     Router::new()
         .route("/specialists/options", get(specialist_options))
@@ -453,6 +497,10 @@ pub fn routes(state: Arc<AppState>) -> Router {
         .route(
             "/specialists/{id}/versions/{version}/cancel",
             post(cancel_specialist_training),
+        )
+        .route(
+            "/specialists/{id}/versions/{version}/chat",
+            post(start_specialist_chat),
         )
         .with_state(state)
 }

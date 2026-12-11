@@ -33,6 +33,7 @@ import { useArtifactLiveRefresh } from '../hooks/useArtifactLiveRefresh';
 import { isRunningState } from '../hooks/chatStreamStore';
 import { useNavigation } from '../hooks/useNavigation';
 import { WorkflowHeader } from './WorkflowHeader';
+import { SpecialistChatHeader, specialistBindingOf } from './specialists/SpecialistChatHeader';
 import { WorkflowWarningModal } from './ui/WorkflowWarningModal';
 import { NonPrivateModelDisclosureGate } from './privacy/NonPrivateModelDisclosureGate';
 import { disclosureRequiredForTier, readDisclosureAcknowledgement } from './privacy/disclosureCopy';
@@ -2867,6 +2868,11 @@ function BaseChatContent({
     () => (isSubagentTab ? subagentTranscript(messages) : messages),
     [isSubagentTab, messages]
   );
+  // A chat started from a Ready specialist version names it above the transcript.
+  const specialistBinding = useMemo(
+    () => specialistBindingOf(session?.extension_data),
+    [session?.extension_data]
+  );
   // R2-1: on a subagent's tab its folder cards say which subagent asks.
   const folderRequester = isSubagentTab
     ? (subagentRoleOf(session?.extension_data) ?? session?.name ?? null)
@@ -3411,6 +3417,12 @@ function BaseChatContent({
                     {workflow?.title && (
                       <div className="sticky top-0 z-10 bg-background-canvas mb-4 pt-2 text-secondary">
                         <WorkflowHeader title={workflow.title} />
+                      </div>
+                    )}
+
+                    {!workflow?.title && specialistBinding && (
+                      <div className="sticky top-0 z-10 bg-background-canvas mb-4 pt-2 text-secondary">
+                        <SpecialistChatHeader binding={specialistBinding} />
                       </div>
                     )}
 

@@ -10,7 +10,7 @@ use biorouter::conversation::message::Message;
 use biorouter::privacy::SessionClassification;
 use biorouter::session::{SessionManager, SessionType};
 use biorouter::specialists::{
-    trainer, SpecialistStore, TrainingBackend, TrainingConfig, VersionStatus,
+    serving, trainer, SpecialistStore, TrainingBackend, TrainingConfig, VersionStatus,
 };
 
 async fn chat(manager: &SessionManager, name: &str, turns: usize) -> String {
@@ -128,6 +128,30 @@ async fn a_version_trains_from_public_chats_and_leaves_out_private_ones() {
         serde_json::from_slice(&std::fs::read(files.join("loops-job.json")).unwrap()).unwrap();
     assert_eq!(job["backend"], "simulated");
     assert_eq!(job["base_model"], "Qwen/Qwen3.8-27B");
+
+    // Serving stand-in: a new, empty chat takes the frozen block, built only from chats that
+    // are public now, and the turn runner reads it back off the chat.
+    manager
+        .update(&public_b)
+        .raise_privacy(SessionClassification::Private, "test")
+        .apply()
+        .await
+        .unwrap();
+    let current = store.get(&specialist.id).unwrap();
+    let binding = serving::build_binding(&manager, &current, 1).await.unwrap();
+    assert_eq!(binding.examples, 3, "three exchanges from the still-public chat; the two from the chat made private are left out");
+    assert!(binding.instructions.contains("Variant triage"));
+    assert!(binding.instructions.contains("answer 2"));
+    let fresh = chat(&manager, "Specialist chat", 0).await;
+    serving::bind(&manager, &fresh, &binding).await.unwrap();
+    let bound = manager.get_session(&fresh, false).await.unwrap();
+    assert_eq!(
+        serving::instructions_for(&bound).as_deref(),
+        Some(binding.instructions.as_str())
+    );
+    assert_eq!(serving::binding_for(&bound).unwrap().version, 1);
+    // A chat that already has messages cannot be turned into a specialist chat.
+    assert!(serving::bind(&manager, &public_a, &binding).await.is_err());
 
     // A second run is allowed once the first ended, and is numbered after it.
     let second = store

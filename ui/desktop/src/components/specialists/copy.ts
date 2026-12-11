@@ -53,6 +53,10 @@ export const specialistsCopy = {
   assignNoMatch: 'No chats match.',
   privateChat: 'Private: cannot be used',
   chatsLoading: 'Loading chats…',
+  chatWith: (version: number) => `Chat with v${version}`,
+  startingChat: 'Starting chat…',
+  standInInfo:
+    'Chats use a stand-in until real training exists: your current model, shown examples from the chats this version was trained on.',
 } as const;
 
 export const STATUS_WORDS: Record<VersionStatus, string> = {

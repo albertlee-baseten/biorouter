@@ -27,6 +27,7 @@
 //! matters.
 
 pub mod dataset;
+pub mod serving;
 pub mod trainer;
 
 #[cfg(test)]

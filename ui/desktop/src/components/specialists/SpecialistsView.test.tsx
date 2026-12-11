@@ -21,7 +21,18 @@ const mocks = vi.hoisted(() => ({
   startSpecialistTraining: vi.fn(),
   cancelSpecialistTraining: vi.fn(),
   listSidebarSessions: vi.fn(),
+  startSpecialistChat: vi.fn(),
+  deleteSession: vi.fn(),
 }));
+
+const chatMocks = vi.hoisted(() => ({
+  createSession: vi.fn(),
+  setView: vi.fn(),
+}));
+
+vi.mock('../../sessions', () => ({ createSession: chatMocks.createSession }));
+vi.mock('../../hooks/useNavigation', () => ({ useNavigation: () => chatMocks.setView }));
+vi.mock('../../utils/workingDir', () => ({ getInitialWorkingDir: () => '/work' }));
 
 vi.mock('../../api', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -99,6 +110,7 @@ function renderAt(path = '/specialists') {
 
 beforeEach(() => {
   for (const mock of Object.values(mocks)) mock.mockReset();
+  for (const mock of Object.values(chatMocks)) mock.mockReset();
 });
 
 afterEach(() => vi.useRealTimers());
@@ -234,5 +246,56 @@ describe('SpecialistsView', () => {
     const run = await screen.findByTestId('specialist-current-run');
     expect(run).toHaveTextContent('Ready');
     expect(run).toHaveTextContent('specialist:sp-1@v1');
+  });
+
+  it('starts a chat with a ready version and opens it', async () => {
+    mocks.listSpecialists.mockResolvedValue({
+      data: [specialist({ versions: [version({ status: 'ready', current_step: 40 })] })],
+    });
+    chatMocks.createSession.mockResolvedValue({ id: 'chat-9' });
+    mocks.startSpecialistChat.mockResolvedValue({ data: { examples: 3 } });
+    renderAt('/specialists?id=sp-1');
+    fireEvent.click(await screen.findByTestId('specialist-chat'));
+    await waitFor(() =>
+      expect(chatMocks.setView).toHaveBeenCalledWith('pair', {
+        resumeSessionId: 'chat-9',
+        disableAnimation: true,
+      })
+    );
+    expect(chatMocks.createSession).toHaveBeenCalledWith('/work', { allExtensions: [] });
+    expect(mocks.startSpecialistChat).toHaveBeenCalledWith({
+      path: { id: 'sp-1', version: 1 },
+      body: { session_id: 'chat-9' },
+      headers: PROOF,
+    });
+    expect(mocks.deleteSession).not.toHaveBeenCalled();
+  });
+
+  it('deletes the empty chat when the version refuses to bind', async () => {
+    mocks.listSpecialists.mockResolvedValue({
+      data: [specialist({ versions: [version({ status: 'ready', current_step: 40 })] })],
+    });
+    chatMocks.createSession.mockResolvedValue({ id: 'chat-9' });
+    mocks.startSpecialistChat.mockResolvedValue({
+      error: { message: 'Version 1 is not ready.' },
+    });
+    mocks.deleteSession.mockResolvedValue({});
+    renderAt('/specialists?id=sp-1');
+    fireEvent.click(await screen.findByTestId('specialist-chat'));
+    expect(await screen.findByTestId('specialist-action-error')).toHaveTextContent(
+      'Version 1 is not ready.'
+    );
+    expect(mocks.deleteSession).toHaveBeenCalledWith({
+      path: { session_id: 'chat-9' },
+      headers: PROOF,
+    });
+    expect(chatMocks.setView).not.toHaveBeenCalled();
+  });
+
+  it('offers no chat for a version that is not ready', async () => {
+    mocks.listSpecialists.mockResolvedValue({ data: [specialist({ versions: [version()] })] });
+    renderAt('/specialists?id=sp-1');
+    await screen.findByTestId('specialist-current-run');
+    expect(screen.queryByTestId('specialist-chat')).toBeNull();
   });
 });
