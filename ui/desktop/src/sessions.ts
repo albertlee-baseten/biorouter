@@ -40,6 +40,11 @@ export async function createSession(
     extensionConfigs?: ExtensionConfig[];
     allExtensions?: FixedExtensionEntry[];
     /**
+     * Start with no extensions at all (sends an empty override list, which the daemon reads as
+     * "none", not "the defaults"). Wins over `extensionConfigs` and `allExtensions`.
+     */
+    noExtensions?: boolean;
+    /**
      * The chat's own model, bound by the start itself. Sent with a draft's decision
      * settings, so what they do to the chat's tier is worked out against the model
      * the chat will run on, not the app-wide one the start would otherwise bind.
@@ -88,7 +93,9 @@ export async function createSession(
     body.workflow_deeplink = options.workflowDeeplink;
   }
 
-  if (options?.extensionConfigs && options.extensionConfigs.length > 0) {
+  if (options?.noExtensions) {
+    body.extension_overrides = [];
+  } else if (options?.extensionConfigs && options.extensionConfigs.length > 0) {
     body.extension_overrides = options.extensionConfigs;
   } else if (options?.allExtensions) {
     const extensionConfigs = getExtensionConfigsWithOverrides(options.allExtensions);

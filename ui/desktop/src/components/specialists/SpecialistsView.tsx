@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { AssignedChat, SpecialistVersion, SpecialistView } from '../../api';
-import { useExtensionsListIfProvided } from '../ConfigContext';
 import { useNavigation } from '../../hooks/useNavigation';
 import { MainPanelLayout } from '../Layout/MainPanelLayout';
 import { PageHeader, PageHeaderMenu } from '../Layout/PageHeader';
@@ -193,7 +192,7 @@ function CurrentRun({
         </Note>
       ) : null}
       {version.status === 'ready' ? (
-        <CopyField label={copy.modelName} value={version.model_ref} size="code" />
+        <CopyField label={copy.modelName} value={version.model_ref} />
       ) : null}
     </div>
   );
@@ -312,11 +311,10 @@ function SpecialistDetail({
       });
     });
 
-  const extensions = useExtensionsListIfProvided();
   const setView = useNavigation();
   const chatWith = (version: number) =>
     act(async () => {
-      const sessionId = await startChatWithVersion(specialist.id, version, [...extensions]);
+      const sessionId = await startChatWithVersion(specialist.id, version);
       setView('pair', { resumeSessionId: sessionId, disableAnimation: true });
     });
 

@@ -35,7 +35,7 @@ export function specialistBindingOf(
 export function SpecialistChatHeader({ binding }: { binding: SpecialistChatBinding }) {
   const help =
     `A stand-in until trained models can be served: this chat's model, shown ` +
-    `${plural(binding.examples, 'example exchange')} from the version's training chats.`;
+    `${plural(binding.examples, 'example exchange')} from the version’s training chats.`;
   return (
     <div
       className="flex h-8 min-w-0 items-center gap-1 text-secondary"

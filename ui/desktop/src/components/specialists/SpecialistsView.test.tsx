@@ -262,7 +262,7 @@ describe('SpecialistsView', () => {
         disableAnimation: true,
       })
     );
-    expect(chatMocks.createSession).toHaveBeenCalledWith('/work', { allExtensions: [] });
+    expect(chatMocks.createSession).toHaveBeenCalledWith('/work', { noExtensions: true });
     expect(mocks.startSpecialistChat).toHaveBeenCalledWith({
       path: { id: 'sp-1', version: 1 },
       body: { session_id: 'chat-9' },

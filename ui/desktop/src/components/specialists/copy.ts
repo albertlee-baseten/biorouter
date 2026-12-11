@@ -56,7 +56,7 @@ export const specialistsCopy = {
   chatWith: (version: number) => `Chat with v${version}`,
   startingChat: 'Starting chat…',
   standInInfo:
-    'Chats use a stand-in until real training exists: your current model, shown examples from the chats this version was trained on.',
+    'A stand-in until real training exists: your current model, shown examples from this version’s training chats. It starts with no extensions.',
 } as const;
 
 export const STATUS_WORDS: Record<VersionStatus, string> = {

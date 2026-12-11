@@ -20,7 +20,6 @@ import {
   type SpecialistVersion,
   type SpecialistView,
 } from '../../api';
-import type { FixedExtensionEntry } from '../ConfigContext';
 import { createSession } from '../../sessions';
 import { userActionHeaders } from '../../utils/userAction';
 import { getInitialWorkingDir } from '../../utils/workingDir';
@@ -122,13 +121,13 @@ export async function fetchChatsForPicker(): Promise<SessionSummary[]> {
  * Start a chat with a Ready version: a new chat on the person's current model (the ordinary
  * start, with all of its gates), then the stand-in block frozen onto it. When the second step is
  * refused, the empty chat is deleted again, so a failed start leaves nothing in the sidebar.
+ *
+ * The chat starts with no extensions. A trained specialist answers from what it learned, and a
+ * stand-in holding the web and shell tools went researching instead of answering the way its
+ * examples do. The person can still turn extensions on from the composer.
  */
-export async function startChatWithVersion(
-  id: string,
-  version: number,
-  allExtensions: FixedExtensionEntry[]
-): Promise<string> {
-  const session = await createSession(getInitialWorkingDir(), { allExtensions });
+export async function startChatWithVersion(id: string, version: number): Promise<string> {
+  const session = await createSession(getInitialWorkingDir(), { noExtensions: true });
   try {
     await unwrap(
       startSpecialistChat({
