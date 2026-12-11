@@ -2235,6 +2235,7 @@ pub fn public_basis_not_eligible_sentence(model: &str) -> String {
     )
 }
 
+#[derive(Clone)]
 pub struct SessionManager {
     storage: Arc<SessionStorage>,
 }

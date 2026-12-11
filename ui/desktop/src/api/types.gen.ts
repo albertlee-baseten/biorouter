@@ -380,6 +380,28 @@ export type ApplySkillUpdatesRequest = {
     ids?: Array<string>;
 };
 
+export type AssignedChat = {
+    added_at: string;
+    message_count?: number | null;
+    /**
+     * Withheld for a private chat the caller could not open.
+     */
+    name?: string | null;
+    session_id: string;
+    state: AssignedChatState;
+    updated_at?: string | null;
+};
+
+/**
+ * Whether an assigned chat can still train this specialist.
+ */
+export type AssignedChatState = 'usable' | 'private' | 'missing';
+
+export type AssignedSession = {
+    added_at: string;
+    session_id: string;
+};
+
 /**
  * What the vendor CLI's credential store says right now.
  *
@@ -449,6 +471,16 @@ export type BaamSummary = {
     state?: UpdateState | null;
     updates: UpdatesMode;
     version?: string | null;
+};
+
+export type BackendOption = {
+    available: boolean;
+    id: TrainingBackend;
+    label: string;
+    /**
+     * Why the backend cannot be chosen, when it cannot.
+     */
+    unavailable_reason?: string | null;
 };
 
 /**
@@ -1496,6 +1528,16 @@ export type CreateScheduleRequest = {
     workflow_source: string;
 };
 
+export type CreateSpecialistRequest = {
+    base_model?: string | null;
+    description?: string;
+    name: string;
+    /**
+     * Chats to assign at once (optional).
+     */
+    session_ids?: Array<string>;
+};
+
 export type CreateWorkflowRequest = {
     author?: AuthorRequest | null;
     session_id: string;
@@ -2219,6 +2261,30 @@ export type DailyActivity = {
      * a measured zero.
      */
     tokensComplete: boolean;
+};
+
+export type DatasetSummary = {
+    /**
+     * A rough count (bytes / 4); the real tokenizer runs on the trainer.
+     */
+    approx_tokens: number;
+    /**
+     * SFT rows: consecutive whole turns of one chat that fit the context budget.
+     */
+    examples: number;
+    excluded?: Array<ExcludedSession>;
+    /**
+     * Chats that contributed at least one example.
+     */
+    sessions: number;
+    /**
+     * Assistant messages the loss is computed on.
+     */
+    target_messages: number;
+    /**
+     * Examples cut to fit the context budget.
+     */
+    truncated_examples: number;
 };
 
 /**
@@ -4058,6 +4124,14 @@ export type EvictedDevice = {
  * rather than the structure happening to agree with it.
  */
 export type Evidence = 'biorouterManifest' | 'codexPlugin' | 'claudePlugin' | 'skillsManifest' | 'skillsDirectory' | 'structuralInference' | 'singleSkill';
+
+export type ExcludedSession = {
+    /**
+     * One sentence, for the person.
+     */
+    reason: string;
+    session_id: string;
+};
 
 /**
  * Represents the different types of MCP extensions that can be added to the manager
@@ -8915,6 +8989,10 @@ export type SetSlashCommandRequest = {
     slash_command?: string | null;
 };
 
+export type SetSpecialistChatsRequest = {
+    session_ids: Array<string>;
+};
+
 /**
  * One setting that changed, as the catalog feed announces it.
  */
@@ -9856,6 +9934,61 @@ export type SourceProvenance = {
     url?: string | null;
 };
 
+export type Specialist = {
+    backend: TrainingBackend;
+    base_model: string;
+    created_at: string;
+    description: string;
+    id: string;
+    name: string;
+    sessions: Array<AssignedSession>;
+    updated_at: string;
+    versions: Array<SpecialistVersion>;
+};
+
+export type SpecialistOptions = {
+    backends: Array<BackendOption>;
+    base_models: Array<string>;
+    default_base_model: string;
+    default_config: TrainingConfig;
+    recommended_min_chats: number;
+};
+
+export type SpecialistVersion = {
+    backend: TrainingBackend;
+    /**
+     * Where the checkpoint lives. A local id for a simulated run, with no weights behind it.
+     */
+    checkpoint?: string | null;
+    config: TrainingConfig;
+    created_at: string;
+    current_step: number;
+    dataset?: DatasetSummary | null;
+    error?: string | null;
+    finished_at?: string | null;
+    metrics: Array<StepMetric>;
+    /**
+     * The model name a chat would bind: `specialist:<id>@v<n>`.
+     */
+    model_ref: string;
+    /**
+     * The chats frozen into this version's dataset.
+     */
+    session_ids: Array<string>;
+    status: VersionStatus;
+    total_steps: number;
+    version: number;
+};
+
+export type SpecialistView = Specialist & {
+    chats: Array<AssignedChat>;
+    recommended_min_chats: number;
+    /**
+     * The chats a run started now would freeze, after leaving out private and deleted ones.
+     */
+    usable_chats: number;
+};
+
 export type StartAgentRequest = {
     /**
      * The person saw "This chat will be public: …" and accepted it: needed,
@@ -9939,6 +10072,11 @@ export type StartRunRequest = {
     request_id?: string | null;
 };
 
+export type StartTrainingRequest = {
+    backend?: TrainingBackend | null;
+    config?: TrainingConfig | null;
+};
+
 /**
  * `POST /agent/start`'s answer: the new chat, and what its decision models
  * did to its privacy tier (DR-33).
@@ -9961,6 +10099,11 @@ export type SteerOutcome = 'unanswered';
  * What an accepted steer is waiting behind. See [`AgentEvent::SteerWaiting`].
  */
 export type SteerWaitReason = 'tool' | 'approval' | 'delegation';
+
+export type StepMetric = {
+    loss: number;
+    step: number;
+};
 
 /**
  * One step of a check.
@@ -10424,6 +10567,19 @@ export type ToolResponse = {
  */
 export type ToolRisk = 'low' | 'medium' | 'high' | 'unknown';
 
+/**
+ * Where a version is trained.
+ */
+export type TrainingBackend = 'simulated' | 'baseten_loops';
+
+export type TrainingConfig = {
+    batch_size: number;
+    epochs: number;
+    learning_rate: number;
+    lora_rank: number;
+    max_seq_len: number;
+};
+
 export type TunnelInfo = {
     hostname: string;
     secret: string;
@@ -10528,6 +10684,11 @@ export type UpdateSessionUserWorkflowValuesRequest = {
 
 export type UpdateSessionUserWorkflowValuesResponse = {
     workflow: Workflow;
+};
+
+export type UpdateSpecialistRequest = {
+    description?: string | null;
+    name?: string | null;
 };
 
 /**
@@ -10931,6 +11092,8 @@ export type VersionDigest = {
     sha256?: string | null;
     version?: string | null;
 };
+
+export type VersionStatus = 'queued' | 'preparing_data' | 'training' | 'saving' | 'deploying' | 'ready' | 'failed' | 'cancelled' | 'interrupted';
 
 export type Workflow = {
     activities?: Array<string> | null;
@@ -21038,6 +21201,281 @@ export type SetSkillUpdateSettingsResponses = {
 };
 
 export type SetSkillUpdateSettingsResponse = SetSkillUpdateSettingsResponses[keyof SetSkillUpdateSettingsResponses];
+
+export type ListSpecialistsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/specialists';
+};
+
+export type ListSpecialistsResponses = {
+    /**
+     * OK
+     */
+    200: Array<SpecialistView>;
+};
+
+export type ListSpecialistsResponse = ListSpecialistsResponses[keyof ListSpecialistsResponses];
+
+export type CreateSpecialistData = {
+    body: CreateSpecialistRequest;
+    path?: never;
+    query?: never;
+    url: '/specialists';
+};
+
+export type CreateSpecialistErrors = {
+    /**
+     * Invalid request
+     */
+    400: unknown;
+    /**
+     * Needs the person, or the chat is out of reach
+     */
+    403: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+};
+
+export type CreateSpecialistResponses = {
+    /**
+     * OK
+     */
+    200: SpecialistView;
+};
+
+export type CreateSpecialistResponse = CreateSpecialistResponses[keyof CreateSpecialistResponses];
+
+export type SpecialistOptionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/specialists/options';
+};
+
+export type SpecialistOptionsResponses = {
+    /**
+     * OK
+     */
+    200: SpecialistOptions;
+};
+
+export type SpecialistOptionsResponse = SpecialistOptionsResponses[keyof SpecialistOptionsResponses];
+
+export type DeleteSpecialistData = {
+    body?: never;
+    path: {
+        /**
+         * The specialist id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/specialists/{id}';
+};
+
+export type DeleteSpecialistErrors = {
+    /**
+     * Needs the person, or the chat is out of reach
+     */
+    403: unknown;
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+};
+
+export type DeleteSpecialistResponses = {
+    /**
+     * Deleted
+     */
+    204: void;
+};
+
+export type DeleteSpecialistResponse = DeleteSpecialistResponses[keyof DeleteSpecialistResponses];
+
+export type GetSpecialistData = {
+    body?: never;
+    path: {
+        /**
+         * The specialist id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/specialists/{id}';
+};
+
+export type GetSpecialistErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+};
+
+export type GetSpecialistResponses = {
+    /**
+     * OK
+     */
+    200: SpecialistView;
+};
+
+export type GetSpecialistResponse = GetSpecialistResponses[keyof GetSpecialistResponses];
+
+export type UpdateSpecialistData = {
+    body: UpdateSpecialistRequest;
+    path: {
+        /**
+         * The specialist id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/specialists/{id}';
+};
+
+export type UpdateSpecialistErrors = {
+    /**
+     * Needs the person, or the chat is out of reach
+     */
+    403: unknown;
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+};
+
+export type UpdateSpecialistResponses = {
+    /**
+     * OK
+     */
+    200: SpecialistView;
+};
+
+export type UpdateSpecialistResponse = UpdateSpecialistResponses[keyof UpdateSpecialistResponses];
+
+export type SetSpecialistChatsData = {
+    body: SetSpecialistChatsRequest;
+    path: {
+        /**
+         * The specialist id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/specialists/{id}/chats';
+};
+
+export type SetSpecialistChatsErrors = {
+    /**
+     * Needs the person, or the chat is out of reach
+     */
+    403: unknown;
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+};
+
+export type SetSpecialistChatsResponses = {
+    /**
+     * OK
+     */
+    200: SpecialistView;
+};
+
+export type SetSpecialistChatsResponse = SetSpecialistChatsResponses[keyof SetSpecialistChatsResponses];
+
+export type StartSpecialistTrainingData = {
+    body: StartTrainingRequest;
+    path: {
+        /**
+         * The specialist id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/specialists/{id}/train';
+};
+
+export type StartSpecialistTrainingErrors = {
+    /**
+     * Invalid request
+     */
+    400: unknown;
+    /**
+     * Needs the person, or the chat is out of reach
+     */
+    403: unknown;
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+};
+
+export type StartSpecialistTrainingResponses = {
+    /**
+     * OK
+     */
+    200: SpecialistVersion;
+};
+
+export type StartSpecialistTrainingResponse = StartSpecialistTrainingResponses[keyof StartSpecialistTrainingResponses];
+
+export type CancelSpecialistTrainingData = {
+    body?: never;
+    path: {
+        /**
+         * The specialist id
+         */
+        id: string;
+        /**
+         * The version number
+         */
+        version: number;
+    };
+    query?: never;
+    url: '/specialists/{id}/versions/{version}/cancel';
+};
+
+export type CancelSpecialistTrainingErrors = {
+    /**
+     * Needs the person, or the chat is out of reach
+     */
+    403: unknown;
+    /**
+     * Not found
+     */
+    404: unknown;
+};
+
+export type CancelSpecialistTrainingResponses = {
+    /**
+     * OK
+     */
+    200: SpecialistVersion;
+};
+
+export type CancelSpecialistTrainingResponse = CancelSpecialistTrainingResponses[keyof CancelSpecialistTrainingResponses];
 
 export type StatusData = {
     body?: never;

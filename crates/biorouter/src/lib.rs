@@ -64,6 +64,7 @@ pub mod session_events;
 pub mod session_meta;
 pub mod settings;
 pub mod slash_commands;
+pub mod specialists;
 pub mod subprocess;
 pub mod system;
 /// Test-binary-only: pin `BIOROUTER_PATH_ROOT` under a temp dir before any test

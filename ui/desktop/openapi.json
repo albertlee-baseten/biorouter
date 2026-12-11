@@ -14707,6 +14707,350 @@
         ]
       }
     },
+    "/specialists": {
+      "get": {
+        "tags": [
+          "super::routes::specialists"
+        ],
+        "operationId": "list_specialists",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SpecialistView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "super::routes::specialists"
+        ],
+        "operationId": "create_specialist",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSpecialistRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialistView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "403": {
+            "description": "Needs the person, or the chat is out of reach"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/specialists/options": {
+      "get": {
+        "tags": [
+          "super::routes::specialists"
+        ],
+        "operationId": "specialist_options",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialistOptions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/specialists/{id}": {
+      "get": {
+        "tags": [
+          "super::routes::specialists"
+        ],
+        "operationId": "get_specialist",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The specialist id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialistView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "super::routes::specialists"
+        ],
+        "operationId": "delete_specialist",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The specialist id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "403": {
+            "description": "Needs the person, or the chat is out of reach"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "super::routes::specialists"
+        ],
+        "operationId": "update_specialist",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The specialist id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSpecialistRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialistView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Needs the person, or the chat is out of reach"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/specialists/{id}/chats": {
+      "put": {
+        "tags": [
+          "super::routes::specialists"
+        ],
+        "operationId": "set_specialist_chats",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The specialist id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSpecialistChatsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialistView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Needs the person, or the chat is out of reach"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/specialists/{id}/train": {
+      "post": {
+        "tags": [
+          "super::routes::specialists"
+        ],
+        "operationId": "start_specialist_training",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The specialist id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartTrainingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialistVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "403": {
+            "description": "Needs the person, or the chat is out of reach"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/specialists/{id}/versions/{version}/cancel": {
+      "post": {
+        "tags": [
+          "super::routes::specialists"
+        ],
+        "operationId": "cancel_specialist_training",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The specialist id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "description": "The version number",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialistVersion"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Needs the person, or the chat is out of reach"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
     "/status": {
       "get": {
         "tags": [
@@ -16237,6 +16581,66 @@
           }
         }
       },
+      "AssignedChat": {
+        "type": "object",
+        "required": [
+          "session_id",
+          "added_at",
+          "state"
+        ],
+        "properties": {
+          "added_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "message_count": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0
+          },
+          "name": {
+            "type": "string",
+            "description": "Withheld for a private chat the caller could not open.",
+            "nullable": true
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/AssignedChatState"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "AssignedChatState": {
+        "type": "string",
+        "description": "Whether an assigned chat can still train this specialist.",
+        "enum": [
+          "usable",
+          "private",
+          "missing"
+        ]
+      },
+      "AssignedSession": {
+        "type": "object",
+        "required": [
+          "session_id",
+          "added_at"
+        ],
+        "properties": {
+          "added_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "session_id": {
+            "type": "string"
+          }
+        }
+      },
       "AuthState": {
         "oneOf": [
           {
@@ -16443,6 +16847,30 @@
           },
           "version": {
             "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "BackendOption": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "available"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "id": {
+            "$ref": "#/components/schemas/TrainingBackend"
+          },
+          "label": {
+            "type": "string"
+          },
+          "unavailable_reason": {
+            "type": "string",
+            "description": "Why the backend cannot be chosen, when it cannot.",
             "nullable": true
           }
         }
@@ -18360,6 +18788,31 @@
           }
         }
       },
+      "CreateSpecialistRequest": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "base_model": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "session_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Chats to assign at once (optional)."
+          }
+        }
+      },
       "CreateWorkflowRequest": {
         "type": "object",
         "required": [
@@ -19604,6 +20057,49 @@
           "tokensComplete": {
             "type": "boolean",
             "description": "False when at least one token event that day lacks billed-token\naccounting. `tokens` is then a known subtotal; zero is unavailable, not\na measured zero."
+          }
+        }
+      },
+      "DatasetSummary": {
+        "type": "object",
+        "required": [
+          "sessions",
+          "examples",
+          "target_messages",
+          "approx_tokens",
+          "truncated_examples"
+        ],
+        "properties": {
+          "approx_tokens": {
+            "type": "integer",
+            "description": "A rough count (bytes / 4); the real tokenizer runs on the trainer.",
+            "minimum": 0
+          },
+          "examples": {
+            "type": "integer",
+            "description": "SFT rows: consecutive whole turns of one chat that fit the context budget.",
+            "minimum": 0
+          },
+          "excluded": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExcludedSession"
+            }
+          },
+          "sessions": {
+            "type": "integer",
+            "description": "Chats that contributed at least one example.",
+            "minimum": 0
+          },
+          "target_messages": {
+            "type": "integer",
+            "description": "Assistant messages the loss is computed on.",
+            "minimum": 0
+          },
+          "truncated_examples": {
+            "type": "integer",
+            "description": "Examples cut to fit the context budget.",
+            "minimum": 0
           }
         }
       },
@@ -23359,6 +23855,22 @@
           "structuralInference",
           "singleSkill"
         ]
+      },
+      "ExcludedSession": {
+        "type": "object",
+        "required": [
+          "session_id",
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "One sentence, for the person."
+          },
+          "session_id": {
+            "type": "string"
+          }
+        }
       },
       "ExtensionConfig": {
         "oneOf": [
@@ -32670,6 +33182,20 @@
           }
         }
       },
+      "SetSpecialistChatsRequest": {
+        "type": "object",
+        "required": [
+          "session_ids"
+        ],
+        "properties": {
+          "session_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "SettingDelta": {
         "type": "object",
         "description": "One setting that changed, as the catalog feed announces it.",
@@ -34375,6 +34901,207 @@
           }
         }
       },
+      "Specialist": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "base_model",
+          "backend",
+          "created_at",
+          "updated_at",
+          "sessions",
+          "versions"
+        ],
+        "properties": {
+          "backend": {
+            "$ref": "#/components/schemas/TrainingBackend"
+          },
+          "base_model": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssignedSession"
+            }
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpecialistVersion"
+            }
+          }
+        }
+      },
+      "SpecialistOptions": {
+        "type": "object",
+        "required": [
+          "base_models",
+          "default_base_model",
+          "backends",
+          "default_config",
+          "recommended_min_chats"
+        ],
+        "properties": {
+          "backends": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BackendOption"
+            }
+          },
+          "base_models": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "default_base_model": {
+            "type": "string"
+          },
+          "default_config": {
+            "$ref": "#/components/schemas/TrainingConfig"
+          },
+          "recommended_min_chats": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "SpecialistVersion": {
+        "type": "object",
+        "required": [
+          "version",
+          "status",
+          "backend",
+          "created_at",
+          "session_ids",
+          "config",
+          "total_steps",
+          "current_step",
+          "metrics",
+          "model_ref"
+        ],
+        "properties": {
+          "backend": {
+            "$ref": "#/components/schemas/TrainingBackend"
+          },
+          "checkpoint": {
+            "type": "string",
+            "description": "Where the checkpoint lives. A local id for a simulated run, with no weights behind it.",
+            "nullable": true
+          },
+          "config": {
+            "$ref": "#/components/schemas/TrainingConfig"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "current_step": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "dataset": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DatasetSummary"
+              }
+            ],
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StepMetric"
+            }
+          },
+          "model_ref": {
+            "type": "string",
+            "description": "The model name a chat would bind: `specialist:<id>@v<n>`."
+          },
+          "session_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The chats frozen into this version's dataset."
+          },
+          "status": {
+            "$ref": "#/components/schemas/VersionStatus"
+          },
+          "total_steps": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "SpecialistView": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Specialist"
+          },
+          {
+            "type": "object",
+            "required": [
+              "chats",
+              "usable_chats",
+              "recommended_min_chats"
+            ],
+            "properties": {
+              "chats": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AssignedChat"
+                }
+              },
+              "recommended_min_chats": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "usable_chats": {
+                "type": "integer",
+                "description": "The chats a run started now would freeze, after leaving out private and deleted ones.",
+                "minimum": 0
+              }
+            }
+          }
+        ]
+      },
       "StartAgentRequest": {
         "type": "object",
         "required": [
@@ -34609,6 +35336,27 @@
         },
         "additionalProperties": false
       },
+      "StartTrainingRequest": {
+        "type": "object",
+        "properties": {
+          "backend": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrainingBackend"
+              }
+            ],
+            "nullable": true
+          },
+          "config": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrainingConfig"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
       "StartedSession": {
         "allOf": [
           {
@@ -34650,6 +35398,24 @@
           "approval",
           "delegation"
         ]
+      },
+      "StepMetric": {
+        "type": "object",
+        "required": [
+          "step",
+          "loss"
+        ],
+        "properties": {
+          "loss": {
+            "type": "number",
+            "format": "double"
+          },
+          "step": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
       },
       "StepResult": {
         "type": "object",
@@ -35718,6 +36484,50 @@
           "unknown"
         ]
       },
+      "TrainingBackend": {
+        "type": "string",
+        "description": "Where a version is trained.",
+        "enum": [
+          "simulated",
+          "baseten_loops"
+        ]
+      },
+      "TrainingConfig": {
+        "type": "object",
+        "required": [
+          "lora_rank",
+          "learning_rate",
+          "epochs",
+          "batch_size",
+          "max_seq_len"
+        ],
+        "properties": {
+          "batch_size": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "epochs": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "learning_rate": {
+            "type": "number",
+            "format": "double"
+          },
+          "lora_rank": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "max_seq_len": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
       "TunnelInfo": {
         "type": "object",
         "required": [
@@ -36068,6 +36878,19 @@
         "properties": {
           "workflow": {
             "$ref": "#/components/schemas/Workflow"
+          }
+        }
+      },
+      "UpdateSpecialistRequest": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -36708,6 +37531,20 @@
             "nullable": true
           }
         }
+      },
+      "VersionStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "preparing_data",
+          "training",
+          "saving",
+          "deploying",
+          "ready",
+          "failed",
+          "cancelled",
+          "interrupted"
+        ]
       },
       "Workflow": {
         "type": "object",

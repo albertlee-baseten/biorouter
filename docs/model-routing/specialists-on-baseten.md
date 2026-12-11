@@ -4,6 +4,8 @@
 > **Status:** Deferred, 2026-12-10. Split out of the interview-routing design after review. Not to be implemented until the gates below are met; it then needs its own full design and review.
 > **Audience:** whoever picks this up after [interview routing](interview-routing.md) ships.
 
+A prototype of the person-facing flow, with simulated training, is described in [specialists-prototype.md](specialists-prototype.md). It does not meet or replace the gates below.
+
 Author: Albert Lee.
 
 ## Why it was deferred
@@ -53,6 +55,7 @@ From the review of the combined design:
 ## Related documentation
 
 - [Interview routing](interview-routing.md): the v1 design whose router and grading this would extend.
+- [Specialists prototype](specialists-prototype.md): the page and routes built ahead of these gates, with simulated training.
 - [Model routing index](README.md): what else lives in this folder.
 - [Baseten provider](../providers/baseten.md): the provider specialists would be served through.
 - [Privacy tiers](../security/privacy-tiers.md): why specialists are public tier only.

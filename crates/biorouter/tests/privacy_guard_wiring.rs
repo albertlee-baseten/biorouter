@@ -623,6 +623,16 @@ const REGISTRY: &[Guard] = &[
                        can be more private than its parent",
             },
             Site {
+                file: "crates/biorouter-server/src/routes/specialists.rs",
+                counts: c(1, 6, 1),
+                kind: SiteKind::Guard,
+                what: "`admit_chats`, the one helper `POST /specialists` and `PUT \
+                       /specialists/{id}/chats` call for each chat being newly assigned to a \
+                       specialist, before the chat's row is read for its tier: assigning a chat \
+                       chooses what leaves for a trainer. The import names the module; the six \
+                       refs are this call's qualifier and five on `http_caller`",
+            },
+            Site {
                 file: "crates/biorouter-server/src/routes/workflow.rs",
                 counts: c(1, 4, 0),
                 kind: SiteKind::Guard,
@@ -1100,6 +1110,14 @@ const REGISTRY: &[Guard] = &[
                        the parent's own gate, then asked of every child row",
             },
             Site {
+                file: "crates/biorouter-server/src/routes/specialists.rs",
+                counts: c(5, 0, 0),
+                kind: SiteKind::Guard,
+                what: "every `/specialists` route that answers with a specialist (list, read, \
+                       create, rename, assign), resolved once per request and asked of each \
+                       assigned chat by `view`",
+            },
+            Site {
                 file: SESSION_REACH,
                 counts: c(3, 0, 0),
                 kind: SiteKind::Guard,
@@ -1220,6 +1238,14 @@ const REGISTRY: &[Guard] = &[
                        (a child can be more private than its parent), BEFORE the plan is \
                        recomputed from the rows that survive, so a phase neither counts nor \
                        names a child the caller was not listed",
+            },
+            Site {
+                file: "crates/biorouter-server/src/routes/specialists.rs",
+                counts: c(1, 0, 0),
+                kind: SiteKind::Guard,
+                what: "`view`, asked of each chat assigned to a specialist: a chat that became \
+                       private after it was assigned is shown as private, with its name, size \
+                       and date withheld from a caller that could not open it",
             },
         ],
     },

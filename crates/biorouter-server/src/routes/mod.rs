@@ -1041,6 +1041,7 @@ pub mod setup;
 pub mod setup_fields;
 pub mod shell;
 pub mod skills;
+pub mod specialists;
 pub mod status;
 pub mod tool_bridge;
 pub mod tunnel;
@@ -1109,6 +1110,7 @@ pub fn configure(state: Arc<crate::state::AppState>, secret_key: String) -> Rout
         .merge(dictation_history::routes(state.clone()))
         .merge(dictionary::routes(state.clone()))
         .merge(memory::routes(state.clone()))
+        .merge(specialists::routes(state.clone()))
         // The interface's own endpoints -- the filesystem browser, settings,
         // extension installation. They stood in front of the daemon with no
         // authentication at all; inside `configure` they take `check_token`

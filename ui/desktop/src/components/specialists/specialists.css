@@ -1,0 +1,234 @@
+/*
+ * The Specialists page (`/specialists`). Authored CSS, never new Tailwind utilities: a newly
+ * written utility can silently fail to generate under BIOROUTER_NO_HMR (CLAUDE.md, "Desktop shell
+ * geometry"). Rows, not cards; the one filled box is the current run, which asks the person to act.
+ */
+
+.br-specialist-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.br-specialist-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.br-specialist-section__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+}
+
+.br-specialist-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.br-specialist-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-element);
+  background: transparent;
+  text-align: left;
+}
+
+.br-specialist-row:hover {
+  background: var(--overlay-hover);
+}
+
+.br-specialist-row--link {
+  cursor: pointer;
+}
+
+.br-specialist-row--link:focus-visible {
+  background: var(--background-focus, var(--overlay-hover));
+  box-shadow: inset 0 0 0 2px var(--border-focus);
+}
+
+.br-specialist-row__icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--text-muted);
+}
+
+.br-specialist-row__text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.br-specialist-row[data-state='private'] .br-specialist-row__text > :first-child,
+.br-specialist-row[data-state='missing'] .br-specialist-row__text > :first-child {
+  color: var(--text-muted);
+}
+
+/* A status word: ink only, with the success or danger ink for the two end states. The words
+   carry the meaning; colour only confirms it. */
+.br-specialist-status {
+  flex: none;
+  padding: 0 6px;
+  border-radius: var(--radius-inner, 4px);
+  background: var(--background-fill);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.br-specialist-status[data-status='ready'] {
+  color: var(--text-success);
+}
+
+.br-specialist-status[data-status='failed'] {
+  color: var(--text-danger);
+}
+
+.br-specialist-status[data-status='training'],
+.br-specialist-status[data-status='preparing_data'],
+.br-specialist-status[data-status='saving'],
+.br-specialist-status[data-status='deploying'],
+.br-specialist-status[data-status='queued'] {
+  color: var(--text-default);
+}
+
+/* The current run: the page's one filled box. */
+.br-specialist-run {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-container, 12px);
+  background: var(--background-fill);
+}
+
+.br-specialist-run__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.br-specialist-stages {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: stage;
+}
+
+.br-specialist-stages > li {
+  flex: 1;
+  padding-top: 6px;
+  border-top: 2px solid var(--border-subtle);
+  color: var(--text-subtle);
+}
+
+.br-specialist-stages > li[data-state='done'] {
+  border-top-color: var(--text-muted);
+  color: var(--text-muted);
+}
+
+/* The stage in progress takes the accent rail: coral marks state. */
+.br-specialist-stages > li[data-state='current'] {
+  border-top-color: var(--accent-bar);
+  color: var(--text-default);
+}
+
+.br-loss-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.br-loss-chart svg {
+  display: block;
+  width: 100%;
+  height: 96px;
+}
+
+.br-loss-chart__line {
+  fill: none;
+  stroke: var(--text-default);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.br-loss-chart__caption {
+  display: flex;
+  justify-content: space-between;
+}
+
+.br-specialist-details {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 24px;
+  row-gap: 6px;
+  margin: 0;
+  padding: 0 8px;
+}
+
+.br-specialist-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The chat picker in Assign chats. */
+.br-specialist-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.br-specialist-picker__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 8px;
+  border-radius: var(--radius-element);
+}
+
+.br-specialist-picker__row:hover {
+  background: var(--overlay-hover);
+}
+
+.br-specialist-picker__text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+.br-specialist-picker__row[data-private] .br-specialist-picker__text {
+  cursor: default;
+}
+
+.br-specialist-picker__row[data-private] .br-specialist-picker__text > :first-child {
+  color: var(--text-muted);
+}
+
+@media (forced-colors: active) {
+  .br-loss-chart__line {
+    stroke: CanvasText;
+  }
+}

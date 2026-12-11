@@ -6,6 +6,7 @@ import {
   ChatBubble,
   Clock,
   Dictionary,
+  FlaskConical,
   Folder,
   Gauge,
   KnowledgeGraph,
@@ -38,7 +39,8 @@ export type EntityKind =
   | 'model'
   | 'folder'
   | 'decision'
-  | 'dictionary';
+  | 'dictionary'
+  | 'specialist';
 
 export type EntityIcon = React.ComponentType<{
   className?: string;
@@ -65,4 +67,6 @@ export const ENTITY_ICONS: Record<EntityKind, EntityIcon> = {
   decision: Gauge,
   // The dictation dictionary (DD-67). Its own glyph: memory and knowledge keep theirs.
   dictionary: Dictionary,
+  // A post-trained specialist model (`/specialists`): a model with a mark of its own training.
+  specialist: FlaskConical,
 };

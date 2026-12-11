@@ -59,6 +59,7 @@ import SkillsView from './components/skills/SkillsView';
 import KnowledgeView from './components/knowledge/KnowledgeView';
 import DictionaryView from './components/dictionary/DictionaryView';
 import ModelsView from './components/models/ModelsView';
+import SpecialistsView from './components/specialists/SpecialistsView';
 import { modelsPageRedirect } from './components/settings/settingsSections';
 import DictionaryTermDoor from './components/dictionary/DictionaryTermDoor';
 import { KnowledgeProvider, knowledgeScopeFor } from './components/knowledge/KnowledgeContext';
@@ -861,6 +862,7 @@ export function AppInner() {
                 <Route path="dictionary/history/chat" element={<DictationHistoryChatRoute />} />
                 <Route path="dictionary" element={<DictionaryRoute />} />
                 <Route path="models" element={<ModelsView />} />
+                <Route path="specialists" element={<SpecialistsView />} />
                 <Route path="crew" element={<CrewApp />} />
                 <Route
                   path="shared-session"
