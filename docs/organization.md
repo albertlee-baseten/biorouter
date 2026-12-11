@@ -81,6 +81,7 @@ Current top-level areas:
 | `getting-started/` | installing, first run, choosing a provider, chat basics, usage habits |
 | `architecture/` | how the system is put together, across crates |
 | `agent-loop/` | the reasoning loop: accepted designs, hooks, subagents, context engineering |
+| `model-routing/` | choosing a work model: the pre-chat interview, the router, session grading, and the deferred post-trained specialists |
 | `agent-drafter/` | the applications platform: Application Drafter, the extension that builds applications (the folder keeps the extension's legacy key) |
 | `apps-sdk/` | the SDK those applications are built against |
 | `extensions/` | the extension system, and `built-in/` for each shipped extension |
