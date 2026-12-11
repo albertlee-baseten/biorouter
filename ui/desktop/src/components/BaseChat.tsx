@@ -3378,7 +3378,14 @@ function BaseChatContent({
                   <div className="biorouter-clean-conversation-content w-full max-w-measure-chat flex flex-col items-center gap-6 -translate-y-10 sm:-translate-y-12">
                     {/* The greeting takes the `title` role (24/32, regular)
                         rather than spelling out a size, weight and tracking. */}
-                    {!suppressGreeting && (
+                    {/* A chat started from a specialist version names it here
+                        before the first message, in place of the greeting. */}
+                    {specialistBinding ? (
+                      <div className="flex justify-center">
+                        <SpecialistChatHeader binding={specialistBinding} />
+                      </div>
+                    ) : null}
+                    {!suppressGreeting && !specialistBinding && (
                       <Greeting
                         key={terminalKey ?? sessionId}
                         tabId={terminalKey}
