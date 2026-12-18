@@ -741,6 +741,59 @@ fn spawn_session_rename(agent: &Arc<biorouter::agents::Agent>, session_id: &str)
     });
 }
 
+/// A completed turn a person drove becomes one durable training job. Detached,
+/// so the driver's assessment and the training step never hold the turn's
+/// terminal frame.
+/// Open the turn's continuation admission, then publish `TurnStarted`.
+fn announce_turn_started(session_id: &str, turn_id: &str) {
+    biorouter::agents::subagent_handle::open_parent_continuation_admission(session_id);
+    session_events::publish(
+        session_id,
+        SessionBusEvent::TurnStarted {
+            turn_id: turn_id.to_string(),
+        },
+    );
+}
+
+fn spawn_learning_record(
+    agent: &Arc<biorouter::agents::Agent>,
+    session_id: &str,
+    turn_id: String,
+    all_messages: &Conversation,
+    turn_message_start: usize,
+) {
+    let messages: Vec<Message> = all_messages
+        .messages()
+        .get(turn_message_start..)
+        .unwrap_or_default()
+        .to_vec();
+    let agent = agent.clone();
+    let session_id = session_id.to_string();
+    tokio::spawn(async move {
+        let provider = agent.provider().await.ok();
+        let served_by = provider
+            .as_ref()
+            .map(|provider| {
+                format!(
+                    "{}/{}",
+                    provider.get_name(),
+                    provider.get_model_config().model_name
+                )
+            })
+            .unwrap_or_default();
+        biorouter::learning::coordinator::on_turn_completed(
+            biorouter::learning::coordinator::TurnCompletion {
+                session_id,
+                turn_id,
+                messages,
+                served_by,
+                provider,
+            },
+        )
+        .await;
+    });
+}
+
 /// The teardown phase: session-completion telemetry, the authoritative
 /// end-of-turn token read, and — for a turn that did not already publish a
 /// terminal error — the `TurnFinished` frame.
@@ -760,6 +813,14 @@ struct TurnFinish<'a> {
     outcome: &'a AtomicU8,
     /// D17: the orphan reaper ended this turn.
     reaped: bool,
+    /// The agent, turn id and messages continuous learning records when the
+    /// turn completed normally (`spawn_learning_record`).
+    learning: (
+        &'a Arc<biorouter::agents::Agent>,
+        String,
+        &'a Conversation,
+        usize,
+    ),
 }
 
 async fn finish_turn(state: &Arc<AppState>, finish: TurnFinish<'_>) {
@@ -772,7 +833,16 @@ async fn finish_turn(state: &Arc<AppState>, finish: TurnFinish<'_>) {
         fallback_message_count,
         outcome,
         reaped,
+        learning: (agent, turn_id, all_messages, turn_message_start),
     } = finish;
+    // Continuous learning: only a completed turn a person drove, and a no-op
+    // unless the chat opted in. `"app"` is `TurnKind::Interactive`'s label.
+    if !terminal_error
+        && !cancel_token.is_cancelled()
+        && session_type == TurnKind::Interactive.session_type()
+    {
+        spawn_learning_record(agent, session_id, turn_id, all_messages, turn_message_start);
+    }
     let exit_type = if terminal_error {
         "error"
     } else if cancel_token.is_cancelled() {
@@ -865,8 +935,7 @@ async fn run_turn_body(
     let setup_failure_messages =
         Conversation::new_unvalidated(std::iter::once(user_message.clone()));
 
-    biorouter::agents::subagent_handle::open_parent_continuation_admission(&session_id);
-    session_events::publish(&session_id, SessionBusEvent::TurnStarted { turn_id });
+    announce_turn_started(&session_id, &turn_id);
 
     // One terminal event per turn, always. Every exit path below publishes
     // exactly one `TurnError` or one `TurnFinished`, never both and never two —
@@ -982,6 +1051,7 @@ async fn run_turn_body(
             fallback_message_count: all_messages.len(),
             outcome: &outcome,
             reaped: frame_log.was_reaped(),
+            learning: (&agent, turn_id, &all_messages, turn_message_start),
         },
     )
     .await;

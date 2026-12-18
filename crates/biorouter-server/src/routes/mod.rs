@@ -1026,6 +1026,7 @@ pub mod decisions;
 pub mod errors;
 pub mod folder_access;
 pub mod knowledge;
+pub mod learning;
 pub mod llamacpp;
 pub mod memory;
 pub mod ollama;
@@ -1075,6 +1076,7 @@ pub fn configure(state: Arc<crate::state::AppState>, secret_key: String) -> Rout
         .merge(session_subagents::routes(state.clone()))
         .merge(decisions::routes(state.clone()))
         .merge(usage::routes(state.clone()))
+        .merge(learning::routes(state.clone()))
         .merge(schedule::routes(state.clone()))
         .merge(setup::routes(state.clone()))
         .merge(coding_agents::routes(state.clone()))

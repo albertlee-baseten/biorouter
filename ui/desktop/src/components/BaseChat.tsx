@@ -60,6 +60,9 @@ import { useSessionTodos } from '../hooks/useSessionTodos';
 import { useSessionSubagents } from '../hooks/useSessionSubagents';
 import { useSessionDecisions } from '../hooks/useSessionDecisions';
 import { MonitorsDialog } from './decisions/MonitorsDialog';
+import { LearningHeaderButton } from './learning/LearningHeaderButton';
+import { LearningPanel } from './learning/LearningPanel';
+import { useSessionLearning } from './learning/useSessionLearning';
 import { PhaseGateDialog } from './decisions/PhaseGateDialog';
 import {
   decisionHistoryArtifact,
@@ -2496,6 +2499,14 @@ function BaseChatContent({
     turnRunning: !chatLoading && summaryActive && isRunningState(chatState),
   });
   const [monitorsOpen, setMonitorsOpen] = useState(false);
+  // Continuous learning (docs/design/baseten-loops/): its steps run in the
+  // daemon after a turn ends, so the panel reads the daemon's store rather than
+  // the turn's stream, and a reload shows the same state.
+  const [learningOpen, setLearningOpen] = useState(false);
+  const sessionLearning = useSessionLearning(subagentChatKind === 'subagent' ? '' : sessionId, {
+    open: learningOpen,
+    turnRunning: isRunningState(chatState),
+  });
   const openDecisionHistory = useCallback(
     (filter: DecisionHistoryFilter) => {
       // The popover belongs to the chat; the history opens beside it.
@@ -2620,6 +2631,13 @@ function BaseChatContent({
       className="ml-auto flex flex-shrink-0 items-center gap-1"
       style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
     >
+      {subagentChatKind !== 'subagent' && (
+        <LearningHeaderButton
+          view={sessionLearning.view}
+          open={learningOpen}
+          onOpen={() => setLearningOpen(true)}
+        />
+      )}
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
@@ -3313,6 +3331,15 @@ function BaseChatContent({
               </div>
             )}
           </div>
+
+          {subagentChatKind !== 'subagent' && (
+            <LearningPanel
+              open={learningOpen}
+              onOpenChange={setLearningOpen}
+              sessionId={sessionId}
+              learning={sessionLearning}
+            />
+          )}
 
           {/* The chat's monitors. Mounted here, not inside the summary: the
               popover form of the summary unmounts when it closes, and the

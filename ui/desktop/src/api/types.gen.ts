@@ -3126,6 +3126,8 @@ export type InvitationText = {
     message: string;
 };
 
+export type JobStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'uncertain';
+
 /**
  * What `POST /crew/connections/{id}/join` answers once this computer is a member.
  */
@@ -3274,6 +3276,183 @@ export type KbTierResponse = {
 
 export type KillJobResponse = {
     message: string;
+};
+
+export type LearningAction = 'reconcile_uncertain' | 'retry_failed' | 'arm_invalid_objective' | 'disarm_invalid_objective' | 'stop_remote_resources';
+
+export type LearningActionRequest = {
+    action: LearningAction;
+};
+
+export type LearningActionResponse = {
+    /**
+     * One sentence saying what the action did.
+     */
+    message: string;
+    view: LearningView;
+};
+
+export type LearningBackendInfo = {
+    isolationReady: boolean;
+    label: string;
+    /**
+     * True only for a backend that provisions paid remote resources.
+     */
+    live: boolean;
+    /**
+     * `simulated` is the only backend this prototype wires.
+     */
+    name: string;
+    /**
+     * Plain sentences: what is missing, what is simulated.
+     */
+    notes: Array<string>;
+    workerReady: boolean;
+};
+
+export type LearningCheckpointView = {
+    backend: string;
+    createdAt: number;
+    id: string;
+    loss?: number | null;
+    /**
+     * Whether an inference endpoint can serve this checkpoint. Simulated
+     * checkpoints never can.
+     */
+    servingReady: boolean;
+    sessionId: string;
+    step: number;
+    turnId: string;
+};
+
+export type LearningCounts = {
+    failed: number;
+    queued: number;
+    running: number;
+    succeeded: number;
+    uncertain: number;
+};
+
+export type LearningJobView = {
+    assessmentInputTokens?: number | null;
+    assessmentNote?: string | null;
+    assessmentOutputTokens?: number | null;
+    /**
+     * `pending`, `driver` or `heuristic`.
+     */
+    assessmentSource: string;
+    backend?: string | null;
+    checkpointId?: string | null;
+    createdAt: number;
+    error?: string | null;
+    finishedAt?: number | null;
+    lineageId?: string | null;
+    lineageStep?: number | null;
+    loss?: number | null;
+    metrics: {
+        [key: string]: number;
+    };
+    objectiveHash?: string | null;
+    /**
+     * True when a test control replaced the generated objective.
+     */
+    objectiveInjected: boolean;
+    objectiveSource?: string | null;
+    objectiveSummary?: string | null;
+    ordinal: number;
+    /**
+     * The newest outcome version, after any delayed-feedback revision.
+     */
+    outcome?: string | null;
+    outcomeRationale?: string | null;
+    /**
+     * The user's request, shortened.
+     */
+    requestPreview?: string | null;
+    retryable: boolean;
+    revisions: Array<OutcomeRevision>;
+    rubric?: string | null;
+    scenario?: string | null;
+    scenarioDescription?: string | null;
+    servedBy?: string | null;
+    stages: Array<LearningStage>;
+    startedAt?: number | null;
+    status: JobStatus;
+    toolCalls: number;
+    turnId: string;
+};
+
+export type LearningLineageView = {
+    backend: string;
+    baseModel: string;
+    checkpoints: Array<LearningCheckpointView>;
+    createdAt: number;
+    description?: string | null;
+    id: string;
+    latestCheckpoint?: string | null;
+    scenario: string;
+    steps: number;
+    /**
+     * Turns in THIS chat that trained this lineage.
+     */
+    turnsFromThisChat: number;
+};
+
+export type LearningResourceView = {
+    id: string;
+    kind: string;
+    status: string;
+};
+
+export type LearningRouteCandidate = {
+    eligible: boolean;
+    id: string;
+    label: string;
+    reason: string;
+};
+
+export type LearningRouteView = {
+    candidates: Array<LearningRouteCandidate>;
+    decidedAt: number;
+    decidedBy: string;
+    driver: string;
+    /**
+     * The first turn this decision serves (1, 11, 21, ...).
+     */
+    effectiveTurn: number;
+    rationale: string;
+};
+
+export type LearningSettingsRequest = {
+    enabled: boolean;
+    paused: boolean;
+};
+
+export type LearningStage = {
+    at: number;
+    detail?: string | null;
+    stage: string;
+};
+
+export type LearningView = {
+    backend: LearningBackendInfo;
+    baseModel: string;
+    completedTurns: number;
+    counts: LearningCounts;
+    driver?: LearningRouteView | null;
+    enabled: boolean;
+    invalidObjectiveArmed: boolean;
+    jobs: Array<LearningJobView>;
+    lineages: Array<LearningLineageView>;
+    nextRouteTurn: number;
+    paused: boolean;
+    /**
+     * Remote resources this feature owns for the chat. Always empty on the
+     * simulated backend, which owns none.
+     */
+    resources: Array<LearningResourceView>;
+    routeEpochTurns: number;
+    routes: Array<LearningRouteView>;
 };
 
 export type LintBody = {
@@ -4397,6 +4576,18 @@ export type OrchestrationSnapshot = {
     phases: Array<PhaseSnapshot>;
     revision: number;
     title: string;
+};
+
+export type OutcomeRevision = {
+    at: number;
+    outcome: string;
+    rationale: string;
+    /**
+     * The turn whose assessment wrote this version (a later turn, for a
+     * delayed-feedback revision).
+     */
+    revisedByTurn: string;
+    version: number;
 };
 
 /**
@@ -14068,6 +14259,138 @@ export type GetSessionExtensionsResponses = {
 };
 
 export type GetSessionExtensionsResponse = GetSessionExtensionsResponses[keyof GetSessionExtensionsResponses];
+
+export type GetLearningData = {
+    body?: never;
+    path: {
+        /**
+         * The chat whose learning state to read
+         */
+        session_id: string;
+    };
+    query?: never;
+    url: '/sessions/{session_id}/learning';
+};
+
+export type GetLearningErrors = {
+    /**
+     * Invalid session id (plain text)
+     */
+    400: unknown;
+    /**
+     * Unauthorized - Invalid or missing API key
+     */
+    401: unknown;
+    /**
+     * Refused by a privacy boundary (plain text)
+     */
+    403: unknown;
+    /**
+     * Session not found (plain text)
+     */
+    404: unknown;
+    /**
+     * Internal server error
+     */
+    500: unknown;
+};
+
+export type GetLearningResponses = {
+    /**
+     * The chat's learning state: settings, jobs, lineages, routes
+     */
+    200: LearningView;
+};
+
+export type GetLearningResponse = GetLearningResponses[keyof GetLearningResponses];
+
+export type PutLearningData = {
+    body: LearningSettingsRequest;
+    path: {
+        /**
+         * The chat to turn learning on, off, or pause
+         */
+        session_id: string;
+    };
+    query?: never;
+    url: '/sessions/{session_id}/learning';
+};
+
+export type PutLearningErrors = {
+    /**
+     * Invalid session id or body (plain text)
+     */
+    400: unknown;
+    /**
+     * Unauthorized - Invalid or missing API key
+     */
+    401: unknown;
+    /**
+     * Out of reach, no proof of the person, or a subagent's chat (plain text)
+     */
+    403: unknown;
+    /**
+     * Session not found (plain text)
+     */
+    404: unknown;
+    /**
+     * Internal server error
+     */
+    500: unknown;
+};
+
+export type PutLearningResponses = {
+    /**
+     * The chat's learning state after the change
+     */
+    200: LearningView;
+};
+
+export type PutLearningResponse = PutLearningResponses[keyof PutLearningResponses];
+
+export type PostLearningActionData = {
+    body: LearningActionRequest;
+    path: {
+        /**
+         * The chat whose learning to operate
+         */
+        session_id: string;
+    };
+    query?: never;
+    url: '/sessions/{session_id}/learning/actions';
+};
+
+export type PostLearningActionErrors = {
+    /**
+     * Invalid session id or body (plain text)
+     */
+    400: unknown;
+    /**
+     * Unauthorized - Invalid or missing API key
+     */
+    401: unknown;
+    /**
+     * Out of reach, no proof of the person, or a subagent's chat (plain text)
+     */
+    403: unknown;
+    /**
+     * Session not found (plain text)
+     */
+    404: unknown;
+    /**
+     * Internal server error
+     */
+    500: unknown;
+};
+
+export type PostLearningActionResponses = {
+    /**
+     * What the action did, and the state after it
+     */
+    200: LearningActionResponse;
+};
+
+export type PostLearningActionResponse = PostLearningActionResponses[keyof PostLearningActionResponses];
 
 export type UpdateSessionNameData = {
     body: UpdateSessionNameRequest;

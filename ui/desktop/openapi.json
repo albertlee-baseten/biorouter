@@ -9470,6 +9470,177 @@
         ]
       }
     },
+    "/sessions/{session_id}/learning": {
+      "get": {
+        "tags": [
+          "learning"
+        ],
+        "operationId": "get_learning",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "description": "The chat whose learning state to read",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The chat's learning state: settings, jobs, lineages, routes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid session id (plain text)"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key"
+          },
+          "403": {
+            "description": "Refused by a privacy boundary (plain text)"
+          },
+          "404": {
+            "description": "Session not found (plain text)"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "api_key": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "learning"
+        ],
+        "operationId": "put_learning",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "description": "The chat to turn learning on, off, or pause",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The chat's learning state after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid session id or body (plain text)"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key"
+          },
+          "403": {
+            "description": "Out of reach, no proof of the person, or a subagent's chat (plain text)"
+          },
+          "404": {
+            "description": "Session not found (plain text)"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "api_key": []
+          }
+        ]
+      }
+    },
+    "/sessions/{session_id}/learning/actions": {
+      "post": {
+        "tags": [
+          "learning"
+        ],
+        "operationId": "post_learning_action",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "description": "The chat whose learning to operate",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "What the action did, and the state after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningActionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid session id or body (plain text)"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key"
+          },
+          "403": {
+            "description": "Out of reach, no proof of the person, or a subagent's chat (plain text)"
+          },
+          "404": {
+            "description": "Session not found (plain text)"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "api_key": []
+          }
+        ]
+      }
+    },
     "/sessions/{session_id}/name": {
       "put": {
         "tags": [
@@ -16909,6 +17080,16 @@
           }
         }
       },
+      "JobStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "succeeded",
+          "failed",
+          "uncertain"
+        ]
+      },
       "JoinClaimed": {
         "type": "object",
         "description": "What `POST /crew/connections/{id}/join` answers once this computer is a member.",
@@ -17097,6 +17278,581 @@
         "properties": {
           "message": {
             "type": "string"
+          }
+        }
+      },
+      "LearningAction": {
+        "type": "string",
+        "enum": [
+          "reconcile_uncertain",
+          "retry_failed",
+          "arm_invalid_objective",
+          "disarm_invalid_objective",
+          "stop_remote_resources"
+        ]
+      },
+      "LearningActionRequest": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/LearningAction"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LearningActionResponse": {
+        "type": "object",
+        "required": [
+          "message",
+          "view"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "One sentence saying what the action did."
+          },
+          "view": {
+            "$ref": "#/components/schemas/LearningView"
+          }
+        }
+      },
+      "LearningBackendInfo": {
+        "type": "object",
+        "required": [
+          "name",
+          "label",
+          "live",
+          "workerReady",
+          "isolationReady",
+          "notes"
+        ],
+        "properties": {
+          "isolationReady": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "live": {
+            "type": "boolean",
+            "description": "True only for a backend that provisions paid remote resources."
+          },
+          "name": {
+            "type": "string",
+            "description": "`simulated` is the only backend this prototype wires."
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Plain sentences: what is missing, what is simulated."
+          },
+          "workerReady": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LearningCheckpointView": {
+        "type": "object",
+        "required": [
+          "id",
+          "step",
+          "turnId",
+          "sessionId",
+          "createdAt",
+          "servingReady",
+          "backend"
+        ],
+        "properties": {
+          "backend": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string"
+          },
+          "loss": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "servingReady": {
+            "type": "boolean",
+            "description": "Whether an inference endpoint can serve this checkpoint. Simulated\ncheckpoints never can."
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "step": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "turnId": {
+            "type": "string"
+          }
+        }
+      },
+      "LearningCounts": {
+        "type": "object",
+        "required": [
+          "queued",
+          "running",
+          "succeeded",
+          "failed",
+          "uncertain"
+        ],
+        "properties": {
+          "failed": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "queued": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "running": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "succeeded": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "uncertain": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "LearningJobView": {
+        "type": "object",
+        "required": [
+          "turnId",
+          "ordinal",
+          "status",
+          "createdAt",
+          "toolCalls",
+          "assessmentSource",
+          "revisions",
+          "objectiveInjected",
+          "metrics",
+          "retryable",
+          "stages"
+        ],
+        "properties": {
+          "assessmentInputTokens": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "assessmentNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "assessmentOutputTokens": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "assessmentSource": {
+            "type": "string",
+            "description": "`pending`, `driver` or `heuristic`."
+          },
+          "backend": {
+            "type": "string",
+            "nullable": true
+          },
+          "checkpointId": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "finishedAt": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "lineageId": {
+            "type": "string",
+            "nullable": true
+          },
+          "lineageStep": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "minimum": 0
+          },
+          "loss": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "objectiveHash": {
+            "type": "string",
+            "nullable": true
+          },
+          "objectiveInjected": {
+            "type": "boolean",
+            "description": "True when a test control replaced the generated objective."
+          },
+          "objectiveSource": {
+            "type": "string",
+            "nullable": true
+          },
+          "objectiveSummary": {
+            "type": "string",
+            "nullable": true
+          },
+          "ordinal": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "outcome": {
+            "type": "string",
+            "description": "The newest outcome version, after any delayed-feedback revision.",
+            "nullable": true
+          },
+          "outcomeRationale": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestPreview": {
+            "type": "string",
+            "description": "The user's request, shortened.",
+            "nullable": true
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "revisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutcomeRevision"
+            }
+          },
+          "rubric": {
+            "type": "string",
+            "nullable": true
+          },
+          "scenario": {
+            "type": "string",
+            "nullable": true
+          },
+          "scenarioDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "servedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LearningStage"
+            }
+          },
+          "startedAt": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          },
+          "toolCalls": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "turnId": {
+            "type": "string"
+          }
+        }
+      },
+      "LearningLineageView": {
+        "type": "object",
+        "required": [
+          "id",
+          "scenario",
+          "baseModel",
+          "createdAt",
+          "steps",
+          "backend",
+          "turnsFromThisChat",
+          "checkpoints"
+        ],
+        "properties": {
+          "backend": {
+            "type": "string"
+          },
+          "baseModel": {
+            "type": "string"
+          },
+          "checkpoints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LearningCheckpointView"
+            }
+          },
+          "createdAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "latestCheckpoint": {
+            "type": "string",
+            "nullable": true
+          },
+          "scenario": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "turnsFromThisChat": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Turns in THIS chat that trained this lineage.",
+            "minimum": 0
+          }
+        }
+      },
+      "LearningResourceView": {
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "LearningRouteCandidate": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "eligible",
+          "reason"
+        ],
+        "properties": {
+          "eligible": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "LearningRouteView": {
+        "type": "object",
+        "required": [
+          "effectiveTurn",
+          "driver",
+          "decidedBy",
+          "rationale",
+          "candidates",
+          "decidedAt"
+        ],
+        "properties": {
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LearningRouteCandidate"
+            }
+          },
+          "decidedAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "decidedBy": {
+            "type": "string"
+          },
+          "driver": {
+            "type": "string"
+          },
+          "effectiveTurn": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The first turn this decision serves (1, 11, 21, ...).",
+            "minimum": 0
+          },
+          "rationale": {
+            "type": "string"
+          }
+        }
+      },
+      "LearningSettingsRequest": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "paused"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "paused": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LearningStage": {
+        "type": "object",
+        "required": [
+          "stage",
+          "at"
+        ],
+        "properties": {
+          "at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "stage": {
+            "type": "string"
+          }
+        }
+      },
+      "LearningView": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "paused",
+          "completedTurns",
+          "nextRouteTurn",
+          "routeEpochTurns",
+          "baseModel",
+          "invalidObjectiveArmed",
+          "backend",
+          "routes",
+          "counts",
+          "jobs",
+          "lineages",
+          "resources"
+        ],
+        "properties": {
+          "backend": {
+            "$ref": "#/components/schemas/LearningBackendInfo"
+          },
+          "baseModel": {
+            "type": "string"
+          },
+          "completedTurns": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "counts": {
+            "$ref": "#/components/schemas/LearningCounts"
+          },
+          "driver": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LearningRouteView"
+              }
+            ],
+            "nullable": true
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "invalidObjectiveArmed": {
+            "type": "boolean"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LearningJobView"
+            }
+          },
+          "lineages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LearningLineageView"
+            }
+          },
+          "nextRouteTurn": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "paused": {
+            "type": "boolean"
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LearningResourceView"
+            },
+            "description": "Remote resources this feature owns for the chat. Always empty on the\nsimulated backend, which owns none."
+          },
+          "routeEpochTurns": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "routes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LearningRouteView"
+            }
           }
         }
       },
@@ -19403,6 +20159,37 @@
           },
           "title": {
             "type": "string"
+          }
+        }
+      },
+      "OutcomeRevision": {
+        "type": "object",
+        "required": [
+          "version",
+          "outcome",
+          "rationale",
+          "revisedByTurn",
+          "at"
+        ],
+        "properties": {
+          "at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "revisedByTurn": {
+            "type": "string",
+            "description": "The turn whose assessment wrote this version (a later turn, for a\ndelayed-feedback revision)."
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
           }
         }
       },

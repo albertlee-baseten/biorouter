@@ -33,6 +33,7 @@ pub mod guardrails;
 pub mod hints;
 pub mod hooks;
 pub mod knowledge;
+pub mod learning;
 pub mod logging;
 pub mod managed;
 pub mod marketplace;

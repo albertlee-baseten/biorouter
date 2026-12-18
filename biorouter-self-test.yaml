@@ -34,6 +34,7 @@ activities:
   - Exercise Crew CLI and daemon parity against an isolated synthetic profile, including help/version and no-start refusal without a vault prompt
   - Verify Crew transfer lifecycle receipts, resume/forget behavior, and bounded file cleanup using disposable fixtures only
   - Measure performance and resource usage
+  - Verify opt-in learning queue deduplication, ten-turn routing boundaries, recovery, and offline gradient contracts
   - Generate comprehensive test report
 
 parameters:
@@ -41,7 +42,7 @@ parameters:
     input_type: string
     requirement: optional
     default: "all"
-    description: "Which test phases to run: all, basic, extensions, computer_use, crew, apps, previews, subagents, knowledge, workflows, reset, providers, local_inference, agent_loop, operation_outcome, office, advanced, folder_access"
+    description: "Which test phases to run: all, basic, extensions, computer_use, crew, apps, previews, subagents, knowledge, workflows, reset, providers, local_inference, agent_loop, operation_outcome, office, advanced, folder_access, learning"
   
   - key: test_depth
     input_type: string
@@ -1008,6 +1009,36 @@ prompt: |
      desktop assertions NOT OBSERVABLE instead of changing real settings.
   4. Write phase4e_agent_loop.md below {{ workspace_dir }} with PASS, FAIL, BLOCKED or
      NOT OBSERVABLE for each check and identify any unverified behavior separately.
+  {% endif %}
+
+  {% if test_depth != "fixture_only" and (test_phases == "all" or "learning" in test_phases) %}
+  ## Continuous-learning foundation (offline only)
+
+  1. From the repository root run `cargo test -p biorouter --test learning_queue`.
+     Verify disabled-by-default behavior, one logical job per completed human turn,
+     concurrent deduplication, pause/resume, crash uncertainty, and routing boundaries
+     before turns 1, 11, and 21. Use disposable test databases, never a real chat.
+     The same binary covers the step pipeline: assessment before claim, delayed-feedback
+     revisions that append rather than rewrite, the route decided before turn 11, safe
+     retry of failed steps, and uncertain steps that are reconciled, never replayed.
+  2. Run `cargo test -p biorouter --lib learning::` (driver-answer normalisation and
+     the heuristic fallback) and
+     `cargo test -p biorouter-server --lib -- workspace::turn routes::session_reach`.
+  3. If `tools/baseten-loops/.venv/bin/python` exists, run
+     `tools/baseten-loops/.venv/bin/python -m pytest tools/baseten-loops/tests -q`
+     (worker protocol v1 with a fake isolation runner). Otherwise report Python checks
+     unavailable; do not install packages implicitly.
+  4. Only if Docker is running AND `docker image inspect biorouter-loops-objectives:dev`
+     succeeds, run the simulated end-to-end step in a throwaway store:
+     `BIOROUTER_PATH_ROOT=$(mktemp -d) cargo test -p biorouter --test learning_worker_live -- --ignored`.
+     It trains one step through the real worker and container and checks that a
+     deliberately invalid objective fails visibly. Otherwise report it as skipped.
+  5. Record commands, exit codes, and limitations in phase_learning.md. A tested
+     gradient contract is not proof of generated-code isolation or model improvement,
+     and the simulated backend's checkpoints are local records, not trained weights.
+  6. Never run `probe.py --live`, create an SDK service, start training/sampling,
+     or provision GPUs in this self-test. Live training needs separate explicit opt-in.
+
   {% endif %}
 
   {% if test_depth != "fixture_only" and (test_phases == "all" or "operation_outcome" in test_phases) %}

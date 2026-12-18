@@ -531,6 +531,11 @@ pub async fn run(exit_with_parent: Option<u32>) -> Result<()> {
     // their headless behaviour even inside the daemon.
     crate::workspace::services::install_workspace_services(app_state.clone());
 
+    // Continuous learning's background coordinator. It acts only on chats a
+    // person explicitly opted in; jobs a previous process left running become
+    // `uncertain` before anything else is claimed.
+    biorouter::learning::coordinator::start();
+
     let cors = CorsLayer::new()
         .allow_origin(AllowOrigin::predicate(|origin: &HeaderValue, _| {
             crate::routes::is_local_origin(origin.to_str().unwrap_or(""))
